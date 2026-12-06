@@ -1,0 +1,70 @@
+{
+  "drawings": [
+    {
+      "drawing_id": "DWG-MEP-01",
+      "floor": 1,
+      "room": "101",
+      "zone_name": "Main Electrical Room A",
+      "allowed_skus": [
+        "EATON-SWBD-480V-3200A"
+      ],
+      "power_ready": true,
+      "notes": "Requires 3200A concrete pad clearance."
+    },
+    {
+      "drawing_id": "DWG-MEP-02",
+      "floor": 2,
+      "room": "201",
+      "zone_name": "Data Hall 2A Perimeter",
+      "allowed_skus": [
+        "VERTIV-CRAC-120KW"
+      ],
+      "power_ready": true,
+      "notes": "Raised floor 900mm."
+    },
+    {
+      "drawing_id": "DWG-MEP-02",
+      "floor": 2,
+      "room": "204",
+      "zone_name": "Data Hall 2B Busway Corridor",
+      "allowed_skus": [
+        "BUSWAY-480V-800A"
+      ],
+      "power_ready": true,
+      "notes": "Overhead strut hangers installed."
+    },
+    {
+      "drawing_id": "DWG-MEP-03",
+      "floor": 3,
+      "room": "301",
+      "zone_name": "Floor 3 Electrical Closet",
+      "allowed_skus": [
+        "EATON-PNL-480V-B"
+      ],
+      "power_ready": true,
+      "notes": "No chilled water risers in Room 301."
+    },
+    {
+      "drawing_id": "DWG-MEP-03",
+      "floor": 3,
+      "room": "302",
+      "zone_name": "Data Hall 3B Expansion",
+      "allowed_skus": [
+        "VERTIV-CRAC-120KW"
+      ],
+      "power_ready": false,
+      "notes": "480V feeder conduit NOT energized yet."
+    },
+    {
+      "drawing_id": "DWG-MEP-04",
+      "floor": 4,
+      "room": "402",
+      "zone_name": "Roof Plant Room 402",
+      "allowed_skus": [
+        "TRANE-CHILLER-500T"
+      ],
+      "power_ready": true,
+      "notes": "Reinforced structural slab + 300mm condenser lines."
+    }
+  ]
+}

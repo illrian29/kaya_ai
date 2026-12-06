@@ -1,0 +1,104 @@
+{
+  "project": "Project Helios \u2014 20MW Data Center (Navi Mumbai)",
+  "orders": [
+    {
+      "po_id": "PO-2026-101",
+      "vendor_id": "VND-TRANE-IN",
+      "vendor_name": "Trane Commercial HVAC India",
+      "delivery_gate": "GATE-A",
+      "expected_date": "2026-12-06",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "TRANE-CHILLER-500T",
+          "description": "500-Ton Centrifugal Water-Cooled Chiller",
+          "ordered_qty": 2,
+          "unit": "unit",
+          "serial_numbers": [
+            "TRN-88412",
+            "TRN-88413"
+          ],
+          "target_floor": 4,
+          "target_room": "402"
+        }
+      ]
+    },
+    {
+      "po_id": "PO-2026-102",
+      "vendor_id": "VND-EATON-PWR",
+      "vendor_name": "Eaton Power Systems",
+      "delivery_gate": "GATE-A",
+      "expected_date": "2026-12-05",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "EATON-SWBD-480V-3200A",
+          "description": "480V Main Switchboard 3200A",
+          "ordered_qty": 1,
+          "unit": "unit",
+          "serial_numbers": [
+            "ETN-44901"
+          ],
+          "target_floor": 1,
+          "target_room": "101"
+        },
+        {
+          "line": 2,
+          "sku": "EATON-PNL-480V-B",
+          "description": "480V Distribution Panel B",
+          "ordered_qty": 2,
+          "unit": "unit",
+          "serial_numbers": [
+            "ETN-44910",
+            "ETN-44911"
+          ],
+          "target_floor": 3,
+          "target_room": "301"
+        }
+      ]
+    },
+    {
+      "po_id": "PO-2026-103",
+      "vendor_id": "VND-VERTIV-THM",
+      "vendor_name": "Vertiv Thermal Management",
+      "delivery_gate": "GATE-B",
+      "expected_date": "2026-12-07",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "VERTIV-CRAC-120KW",
+          "description": "120kW Perimeter CRAC Cooling Unit",
+          "ordered_qty": 4,
+          "unit": "unit",
+          "serial_numbers": [
+            "VRT-201",
+            "VRT-202",
+            "VRT-203",
+            "VRT-204"
+          ],
+          "target_floor": 2,
+          "target_room": "201"
+        }
+      ]
+    },
+    {
+      "po_id": "PO-2026-104",
+      "vendor_id": "VND-STARLINE-BUS",
+      "vendor_name": "Starline Track Busway",
+      "delivery_gate": "GATE-B",
+      "expected_date": "2026-12-06",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "BUSWAY-480V-800A",
+          "description": "800A Overhead Copper Busway 3m Stick",
+          "ordered_qty": 10,
+          "unit": "crate",
+          "serial_numbers": [],
+          "target_floor": 2,
+          "target_room": "204"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "recordings": [
+    {
+      "recording_id": "REC-WALK-01",
+      "device_id": "DEV-MIC-02",
+      "crew_id": "CREW-MEP-02",
+      "recorded_at": "2026-12-06T09:45:00+05:30",
+      "transcript": "[00:08] Move Panel B (EATON-PNL-480V-B) from Room 301 to Room 302 and energize it tomorrow morning. [00:22] Hold the 8 busway crates (BUSWAY-480V-800A) in Bay B2 until Starline ships the missing 2 crates."
+    }
+  ]
+}

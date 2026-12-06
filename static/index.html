@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteGuard — Contextual Intelligence Field Console</title>
+  <style>
+    :root {
+      --bg: #F4F3EF;
+      --surface: #FFFFFF;
+      --carbon: #18181B;
+      --ink: #27272A;
+      --muted: #71717A;
+      --border: #D4D4D8;
+      --safety: #EA580C;
+      --safety-hover: #C2410C;
+      --pass: #15803D;
+      --pass-bg: #DCFCE7;
+      --fail: #B91C1C;
+      --fail-bg: #FEE2E2;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --mono: "Consolas", "JetBrains Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--carbon);
+      color: #FFFFFF;
+      border-bottom: 4px solid var(--safety);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-tag {
+      background: var(--safety);
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.06em;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .meta-bar { font-family: var(--mono); font-size: 12px; color: #D4D4D8; }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--carbon);
+      color: #FFFFFF;
+      border-color: var(--carbon);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: var(--sans);
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+    .field textarea { font-family: var(--mono); font-size: 12px; min-height: 84px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--safety);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 3px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary:hover { background: var(--safety-hover); }
+
+    .presets {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--safety); }
+
+    .preview-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 3px;
+      text-align: center;
+    }
+    .preview-box img { max-width: 100%; max-height: 180px; border: 1px solid var(--border); }
+
+    .status-banner {
+      padding: 14px 16px;
+      border-radius: 4px;
+      border-left: 6px solid var(--muted);
+      background: var(--bg);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-PASS { border-left-color: var(--pass); background: var(--pass-bg); }
+    .status-FAIL_MISMATCH, .status-FAIL_SHORTAGE, .status-FAIL_CLASH {
+      border-left-color: var(--fail);
+      background: var(--fail-bg);
+    }
+    .status-HUMAN_REVIEW_REQUIRED { border-left-color: var(--warn); background: var(--warn-bg); }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 2px;
+      background: var(--carbon);
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 3px;
+      background: var(--bg);
+    }
+    .metric-label { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .metric-val { font-size: 16px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+
+    .action-box {
+      border: 1px solid var(--border);
+      background: #FFFBEB;
+      padding: 10px 12px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    td.mono { font-family: var(--mono); }
+
+    pre {
+      background: var(--carbon);
+      color: #E4E4E7;
+      padding: 12px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 280px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-tag">TRACK 02 // MCP</span>
+      <h1>SiteGuard — Amber Contextual Intelligence Console</h1>
+    </div>
+    <div class="meta-bar" id="project-meta">Loading Project Helios...</div>
+  </header>
+
+  <div class="container">
+    <!-- Left Control Column -->
+    <div class="panel">
+      <div class="panel-title">Field Verification Tools</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('install', this)">Install Spot</button>
+        <button class="tab-btn" onclick="switchTab('delivery', this)">Gate Delivery</button>
+        <button class="tab-btn" onclick="switchTab('voice', this)">Site Walk</button>
+        <button class="tab-btn" onclick="switchTab('locate', this)">Find Item</button>
+      </div>
+
+      <!-- Tab 1: Install Spot -->
+      <div id="tab-install">
+        <div class="field">
+          <label>Sample Site Photo (or upload unseen photo below)</label>
+          <select id="install-sample" onchange="updatePreview('install-sample', 'install-preview')">
+            <option value="chiller_wrong_floor.png">chiller_wrong_floor.png</option>
+            <option value="switchboard_correct.png">switchboard_correct.png</option>
+            <option value="blurry_unreadable_tag.png">blurry_unreadable_tag.png</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Upload Custom Photo (Optional)</label>
+          <input type="file" id="install-file" accept="image/*" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Crew Floor</label>
+            <input type="number" id="install-floor" value="3" />
+          </div>
+          <div class="field">
+            <label>Crew Room</label>
+            <input type="text" id="install-room" value="301" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Device ID (Synthetic)</label>
+            <input type="text" id="install-device" value="DEV-CAM-03" />
+          </div>
+          <div class="field">
+            <label>Crew ID (Synthetic)</label>
+            <input type="text" id="install-crew" value="CREW-MEP-01" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Manual Label Override (Optional for unseen tests)</label>
+          <input type="text" id="install-override" placeholder="Leave blank to read photo directly" />
+        </div>
+        <button class="btn-primary" onclick="runInstall()">RUN SPOT VERIFICATION</button>
+        <div class="preview-box" id="install-preview"></div>
+      </div>
+
+      <!-- Tab 2: Gate Delivery -->
+      <div id="tab-delivery" class="hidden">
+        <div class="field">
+          <label>Sample Gate Photo</label>
+          <select id="delivery-sample" onchange="updatePreview('delivery-sample', 'delivery-preview')">
+            <option value="gate_delivery_short.png">gate_delivery_short.png</option>
+            <option value="blurry_unreadable_tag.png">blurry_unreadable_tag.png</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Upload Custom Photo (Optional)</label>
+          <input type="file" id="delivery-file" accept="image/*" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>PO Number (Optional)</label>
+            <input type="text" id="delivery-po" placeholder="Auto-read from photo" />
+          </div>
+          <div class="field">
+            <label>Driver ID (Synthetic)</label>
+            <input type="text" id="delivery-driver" value="DRV-04" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="runDelivery()">VERIFY GATE DELIVERY</button>
+        <div class="preview-box" id="delivery-preview"></div>
+      </div>
+
+      <!-- Tab 3: Site Walk Voice -->
+      <div id="tab-voice" class="hidden">
+        <div class="field">
+          <label>Site-Walk Transcript (with timestamps)</label>
+          <textarea id="voice-transcript">[00:08] Move Panel B (EATON-PNL-480V-B) from Room 301 to Room 302 and energize it tomorrow morning.
+[00:22] Hold the 8 busway crates (BUSWAY-480V-800A) in Bay B2 until Starline ships the missing 2 crates.</textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Mic Device ID</label>
+            <input type="text" id="voice-device" value="DEV-MIC-02" />
+          </div>
+          <div class="field">
+            <label>Crew ID</label>
+            <input type="text" id="voice-crew" value="CREW-MEP-02" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="runVoice()">CHECK VERBAL DECISIONS & CLASHES</button>
+      </div>
+
+      <!-- Tab 4: Locate Material -->
+      <div id="tab-locate" class="hidden">
+        <div class="field">
+          <label>Search SKU, PO, Serial, or Gate</label>
+          <input type="text" id="locate-query" value="BUSWAY-480V-800A" />
+        </div>
+        <button class="btn-primary" onclick="runLocate()">LOCATE & ROUTE MATERIAL</button>
+      </div>
+
+      <!-- Quick Demo Presets -->
+      <div class="presets">
+        <div class="panel-title" style="margin-bottom:6px;">1-Click Demo Scenarios</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="demoWrongFloor()">1. Chiller Wrong Floor</button>
+          <button class="preset-btn" onclick="demoCorrectSwitchboard()">2. Switchboard Match</button>
+          <button class="preset-btn" onclick="demoGateShortage()">3. Gate Delivery Shortage</button>
+          <button class="preset-btn" onclick="demoBlurryHandoff()">4. Blurry Tag (Ask Human)</button>
+          <button class="preset-btn" onclick="demoVoiceClash()">5. Site-Walk Clash</button>
+          <button class="preset-btn" onclick="demoLocate()">6. Warehouse Route</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Output Column -->
+    <div class="panel">
+      <div class="panel-title">Verification Output & Provenance</div>
+
+      <div id="result-banner" class="status-banner">
+        <div>
+          <strong id="res-summary">Select a tool or click a 1-click demo scenario to run verification.</strong>
+        </div>
+        <span id="res-badge" class="badge">READY</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">CONFIDENCE</div>
+          <div class="metric-val" id="m-conf">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">HUMAN REVIEW</div>
+          <div class="metric-val" id="m-human">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">MODEL</div>
+          <div class="metric-val" id="m-model" style="font-size:12px;">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">LATENCY / COST</div>
+          <div class="metric-val" id="m-perf" style="font-size:12px;">—</div>
+        </div>
+      </div>
+
+      <div class="action-box">
+        <strong>Recommended Field Action:</strong> <span id="res-action">—</span>
+      </div>
+
+      <div class="panel-title">Source Citations (Zero-Hallucination Proof)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>System</th>
+            <th>Record ID</th>
+            <th>Exact Location</th>
+            <th>Verified Detail</th>
+          </tr>
+        </thead>
+        <tbody id="sources-body">
+          <tr><td colspan="4" style="color:var(--muted);">No verification run yet.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="panel-title">Raw Structured JSON (Returned to Amber via MCP)</div>
+      <pre id="raw-json">{}</pre>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      ['install', 'delivery', 'voice', 'locate'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function updatePreview(selectId, boxId) {
+      const val = document.getElementById(selectId).value;
+      document.getElementById(boxId).innerHTML = `<img src="/api/sample_media/${val}" alt="${val}" />`;
+    }
+
+    function renderResult(data) {
+      const banner = document.getElementById('result-banner');
+      banner.className = 'status-banner status-' + data.status;
+      document.getElementById('res-summary').textContent = data.summary;
+      document.getElementById('res-badge').textContent = data.status;
+      document.getElementById('m-conf').textContent = data.confidence + '%';
+      document.getElementById('m-human').textContent = data.needs_human_review ? 'YES (HANDOFF)' : 'NO';
+      document.getElementById('m-model').textContent = data.model_used;
+      document.getElementById('m-perf').textContent = `${data.latency_ms}ms / $${data.estimated_cost_usd}`;
+      document.getElementById('res-action').textContent = data.recommended_action;
+
+      const tbody = document.getElementById('sources-body');
+      if (!data.sources || data.sources.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">No matching records found.</td></tr>';
+      } else {
+        tbody.innerHTML = data.sources.map(s => `
+          <tr>
+            <td class="mono">${s.system}</td>
+            <td class="mono">${s.record_id}</td>
+            <td class="mono">${s.location}</td>
+            <td>${s.detail}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('raw-json').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function runInstall() {
+      const fd = new FormData();
+      const fileInput = document.getElementById('install-file');
+      if (fileInput.files.length > 0) fd.append('file', fileInput.files[0]);
+      else fd.append('sample_photo', document.getElementById('install-sample').value);
+      fd.append('current_floor', document.getElementById('install-floor').value);
+      fd.append('current_room', document.getElementById('install-room').value);
+      fd.append('device_id', document.getElementById('install-device').value);
+      fd.append('crew_id', document.getElementById('install-crew').value);
+      const ov = document.getElementById('install-override').value;
+      if (ov) fd.append('observed_text', ov);
+      const res = await fetch('/api/verify/install', { method: 'POST', body: fd });
+      renderResult(await res.json());
+    }
+
+    async function runDelivery() {
+      const fd = new FormData();
+      const fileInput = document.getElementById('delivery-file');
+      if (fileInput.files.length > 0) fd.append('file', fileInput.files[0]);
+      else fd.append('sample_photo', document.getElementById('delivery-sample').value);
+      const po = document.getElementById('delivery-po').value;
+      if (po) fd.append('po_id', po);
+      fd.append('driver_id', document.getElementById('delivery-driver').value);
+      const res = await fetch('/api/verify/delivery', { method: 'POST', body: fd });
+      renderResult(await res.json());
+    }
+
+    async function runVoice() {
+      const res = await fetch('/api/verify/voice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transcript: document.getElementById('voice-transcript').value,
+          device_id: document.getElementById('voice-device').value,
+          crew_id: document.getElementById('voice-crew').value
+        })
+      });
+      renderResult(await res.json());
+    }
+
+    async function runLocate() {
+      const res = await fetch('/api/locate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: document.getElementById('locate-query').value })
+      });
+      renderResult(await res.json());
+    }
+
+    function demoWrongFloor() {
+      switchTab('install', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById('install-sample').value = 'chiller_wrong_floor.png';
+      document.getElementById('install-floor').value = 3;
+      document.getElementById('install-room').value = '301';
+      updatePreview('install-sample', 'install-preview');
+      runInstall();
+    }
+
+    function demoCorrectSwitchboard() {
+      switchTab('install', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById('install-sample').value = 'switchboard_correct.png';
+      document.getElementById('install-floor').value = 1;
+      document.getElementById('install-room').value = '101';
+      updatePreview('install-sample', 'install-preview');
+      runInstall();
+    }
+
+    function demoGateShortage() {
+      switchTab('delivery', document.querySelectorAll('.tab-btn')[1]);
+      document.getElementById('delivery-sample').value = 'gate_delivery_short.png';
+      updatePreview('delivery-sample', 'delivery-preview');
+      runDelivery();
+    }
+
+    function demoBlurryHandoff() {
+      switchTab('install', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById('install-sample').value = 'blurry_unreadable_tag.png';
+      document.getElementById('install-floor').value = 2;
+      document.getElementById('install-room').value = '201';
+      updatePreview('install-sample', 'install-preview');
+      runInstall();
+    }
+
+    function demoVoiceClash() {
+      switchTab('voice', document.querySelectorAll('.tab-btn')[2]);
+      runVoice();
+    }
+
+    function demoLocate() {
+      switchTab('locate', document.querySelectorAll('.tab-btn')[3]);
+      document.getElementById('locate-query').value = 'BUSWAY-480V-800A';
+      runLocate();
+    }
+
+    async function init() {
+      const res = await fetch('/api/project');
+      const data = await res.json();
+      document.getElementById('project-meta').textContent =
+        `${data.project} | POs: ${data.orders.length} | Drawings: ${data.drawings.length} | Schedule: ${data.schedule.length}`;
+      updatePreview('install-sample', 'install-preview');
+      updatePreview('delivery-sample', 'delivery-preview');
+    }
+    init();
+  </script>
+</body>
+</html>

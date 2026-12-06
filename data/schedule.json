@@ -1,0 +1,51 @@
+{
+  "tasks": [
+    {
+      "task_id": "SCH-101",
+      "row": 12,
+      "floor": 1,
+      "room": "101",
+      "activity": "480V Main Switchboard Energization",
+      "ready_date": "2026-12-06",
+      "status": "READY",
+      "dependencies": []
+    },
+    {
+      "task_id": "SCH-204",
+      "row": 15,
+      "floor": 2,
+      "room": "204",
+      "activity": "Overhead Busway Hanging",
+      "ready_date": "2026-12-06",
+      "status": "READY",
+      "dependencies": [
+        "PO-2026-104"
+      ]
+    },
+    {
+      "task_id": "SCH-302",
+      "row": 18,
+      "floor": 3,
+      "room": "302",
+      "activity": "Room 302 480V Feeder Energization",
+      "ready_date": "2026-12-20",
+      "status": "NOT_READY",
+      "blocking_reason": "480V feeder conduit termination pending until 2026-12-20",
+      "dependencies": [
+        "EATON-PNL-480V-B"
+      ]
+    },
+    {
+      "task_id": "SCH-402",
+      "row": 22,
+      "floor": 4,
+      "room": "402",
+      "activity": "Chiller Rigging & Bolt-Down",
+      "ready_date": "2026-12-06",
+      "status": "READY",
+      "dependencies": [
+        "PO-2026-101"
+      ]
+    }
+  ]
+}

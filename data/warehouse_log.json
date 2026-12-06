@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "sku": "EATON-SWBD-480V-3200A",
+      "po_id": "PO-2026-102",
+      "serial_number": "ETN-44901",
+      "qty_on_hand": 1,
+      "current_location": "STAGING-BAY-A1",
+      "last_seen_gate": "GATE-A",
+      "last_photo": "switchboard_correct.png",
+      "last_seen_at": "2026-12-05T14:20:00+05:30",
+      "device_id": "DEV-CAM-01",
+      "driver_id": "DRV-02"
+    },
+    {
+      "sku": "TRANE-CHILLER-500T",
+      "po_id": "PO-2026-101",
+      "serial_number": "TRN-88412",
+      "qty_on_hand": 1,
+      "current_location": "RIGGING-CORRIDOR-F3",
+      "last_seen_gate": "GATE-A",
+      "last_photo": "chiller_wrong_floor.png",
+      "last_seen_at": "2026-12-06T09:10:00+05:30",
+      "device_id": "DEV-CAM-03",
+      "driver_id": "DRV-01"
+    },
+    {
+      "sku": "BUSWAY-480V-800A",
+      "po_id": "PO-2026-104",
+      "serial_number": null,
+      "qty_on_hand": 8,
+      "current_location": "HOLD-QUARANTINE-GATE-B",
+      "last_seen_gate": "GATE-B",
+      "last_photo": "gate_delivery_short.png",
+      "last_seen_at": "2026-12-06T10:05:00+05:30",
+      "device_id": "DEV-CAM-02",
+      "driver_id": "DRV-04"
+    }
+  ]
+}
