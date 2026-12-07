@@ -9,6 +9,7 @@
         "EATON-SWBD-480V-3200A"
       ],
       "power_ready": true,
+      "front_clearance_mm": 1500,
       "notes": "Requires 3200A concrete pad clearance."
     },
     {
@@ -20,7 +21,8 @@
         "VERTIV-CRAC-120KW"
       ],
       "power_ready": true,
-      "notes": "Raised floor 900mm."
+      "front_clearance_mm": 900,
+      "notes": "Raised floor 900mm. Max 900mm front service aisle."
     },
     {
       "drawing_id": "DWG-MEP-02",
@@ -31,6 +33,7 @@
         "BUSWAY-480V-800A"
       ],
       "power_ready": true,
+      "front_clearance_mm": 1000,
       "notes": "Overhead strut hangers installed."
     },
     {
@@ -42,6 +45,7 @@
         "EATON-PNL-480V-B"
       ],
       "power_ready": true,
+      "front_clearance_mm": 1100,
       "notes": "No chilled water risers in Room 301."
     },
     {
@@ -53,6 +57,7 @@
         "VERTIV-CRAC-120KW"
       ],
       "power_ready": false,
+      "front_clearance_mm": 1200,
       "notes": "480V feeder conduit NOT energized yet."
     },
     {
@@ -64,6 +69,7 @@
         "TRANE-CHILLER-500T"
       ],
       "power_ready": true,
+      "front_clearance_mm": 1800,
       "notes": "Reinforced structural slab + 300mm condenser lines."
     }
   ]

@@ -387,6 +387,7 @@
           <button class="preset-btn" onclick="demoBlurryHandoff()">4. Blurry Tag (Ask Human)</button>
           <button class="preset-btn" onclick="demoVoiceClash()">5. Site-Walk Clash</button>
           <button class="preset-btn" onclick="demoLocate()">6. Warehouse Route</button>
+          <button class="preset-btn" onclick="demoSubstituteClash()" style="grid-column: span 2; border-color: var(--safety);">7. Substitute &quot;Approved-as-Noted&quot; Clash</button>
         </div>
       </div>
     </div>
@@ -578,6 +579,19 @@
       switchTab('locate', document.querySelectorAll('.tab-btn')[3]);
       document.getElementById('locate-query').value = 'BUSWAY-480V-800A';
       runLocate();
+    }
+
+    async function demoSubstituteClash() {
+      switchTab('install', document.querySelectorAll('.tab-btn')[0]);
+      document.getElementById('install-preview').innerHTML = '<img src="/api/sample_media/crac_substitute_clash.png" alt="crac_substitute_clash.png" />';
+      const fd = new FormData();
+      fd.append('sample_photo', 'crac_substitute_clash.png');
+      fd.append('current_floor', '2');
+      fd.append('current_room', '201');
+      fd.append('device_id', 'DEV-CAM-04');
+      fd.append('crew_id', 'CREW-MEP-01');
+      const res = await fetch('/api/verify/substitution', { method: 'POST', body: fd });
+      renderResult(await res.json());
     }
 
     async function init() {

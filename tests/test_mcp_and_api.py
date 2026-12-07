@@ -11,6 +11,7 @@ from siteguard.mcp_server import (
     mcp,
     verify_delivery_photo,
     verify_installation_spot,
+    verify_substitution_and_clearance,
 )
 from siteguard.web_app import app
 
@@ -26,6 +27,7 @@ async def test_mcp_registers_all_four_tools() -> None:
         "verify_installation_spot",
         "analyze_site_walk_decision",
         "locate_and_route_material",
+        "verify_substitution_and_clearance",
     }.issubset(names)
 
 
@@ -42,6 +44,9 @@ def test_mcp_tool_functions_return_valid_structured_dicts() -> None:
 
     res4 = locate_and_route_material("BUSWAY-480V-800A")
     assert res4["status"] == "PASS"
+
+    res5 = verify_substitution_and_clearance(str(MEDIA_DIR / "crac_substitute_clash.png"), current_floor=2, current_room="201")
+    assert res5["status"] == "FAIL_CLASH"
 
 
 def test_fastapi_endpoints_work() -> None:

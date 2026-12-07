@@ -162,5 +162,44 @@ def api_locate(req: LocateRequest) -> dict[str, Any]:
     ).model_dump()
 
 
+@app.post("/api/verify/substitution")
+async def api_verify_substitution(
+    sample_photo: str | None = Form(default=None),
+    file: UploadFile | None = File(default=None),
+    current_floor: int = Form(...),
+    current_room: str = Form(...),
+    device_id: str = Form(default="DEV-CAM-04"),
+    crew_id: str = Form(default="CREW-MEP-01"),
+    observed_text: str | None = Form(default=None),
+) -> dict[str, Any]:
+    v = _verifier()
+    if file and file.filename:
+        suffix = Path(file.filename).suffix or ".png"
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(await file.read())
+            tmp_path = Path(tmp.name)
+        try:
+            return v.verify_substitution_and_clearance(
+                tmp_path,
+                current_floor=current_floor,
+                current_room=current_room,
+                device_id=device_id,
+                crew_id=crew_id,
+                observed_text=observed_text or None,
+            ).model_dump()
+        finally:
+            tmp_path.unlink(missing_ok=True)
+
+    photo_path = v.store.data_dir / "sample_media" / (sample_photo or "crac_substitute_clash.png")
+    return v.verify_substitution_and_clearance(
+        photo_path,
+        current_floor=current_floor,
+        current_room=current_room,
+        device_id=device_id,
+        crew_id=crew_id,
+        observed_text=observed_text or None,
+    ).model_dump()
+
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

@@ -157,3 +157,28 @@ def test_unseen_custom_dataset_and_zero_hallucination(tmp_path: Path) -> None:
 def test_privacy_sanitizes_personal_names() -> None:
     assert sanitize_actor_id("DEV-CAM-01", "DEV") == "DEV-CAM-01"
     assert sanitize_actor_id("Ramesh Kumar", "DRV") == "DRV-ANON"
+
+
+def test_substitution_clearance_clash_caught() -> None:
+    verifier = SiteGuardVerifier(ProjectStore(DATA_DIR))
+    res = verifier.verify_substitution_and_clearance(
+        MEDIA_DIR / "crac_substitute_clash.png",
+        current_floor=2,
+        current_room="201",
+    )
+    assert res.status == "FAIL_CLASH"
+    assert res.findings["shortfall_mm"] == 300
+    assert any(s.record_id == "SUB-2026-09" for s in res.sources)
+    assert any(s.record_id == "DWG-MEP-02" for s in res.sources)
+
+
+def test_unapproved_substitution_is_rejected() -> None:
+    verifier = SiteGuardVerifier(ProjectStore(DATA_DIR))
+    res = verifier.verify_substitution_and_clearance(
+        MEDIA_DIR / "crac_substitute_clash.png",
+        current_floor=2,
+        current_room="201",
+        observed_text="SKU: UNKNOWN-BRAND-999",
+    )
+    assert res.status == "FAIL_MISMATCH"
+    assert "UNAPPROVED SUBSTITUTION" in res.summary

@@ -132,6 +132,7 @@ def generate_records() -> None:
                 "zone_name": "Main Electrical Room A",
                 "allowed_skus": ["EATON-SWBD-480V-3200A"],
                 "power_ready": True,
+                "front_clearance_mm": 1500,
                 "notes": "Requires 3200A concrete pad clearance.",
             },
             {
@@ -141,7 +142,8 @@ def generate_records() -> None:
                 "zone_name": "Data Hall 2A Perimeter",
                 "allowed_skus": ["VERTIV-CRAC-120KW"],
                 "power_ready": True,
-                "notes": "Raised floor 900mm.",
+                "front_clearance_mm": 900,
+                "notes": "Raised floor 900mm. Max 900mm front service aisle.",
             },
             {
                 "drawing_id": "DWG-MEP-02",
@@ -150,6 +152,7 @@ def generate_records() -> None:
                 "zone_name": "Data Hall 2B Busway Corridor",
                 "allowed_skus": ["BUSWAY-480V-800A"],
                 "power_ready": True,
+                "front_clearance_mm": 1000,
                 "notes": "Overhead strut hangers installed.",
             },
             {
@@ -159,6 +162,7 @@ def generate_records() -> None:
                 "zone_name": "Floor 3 Electrical Closet",
                 "allowed_skus": ["EATON-PNL-480V-B"],
                 "power_ready": True,
+                "front_clearance_mm": 1100,
                 "notes": "No chilled water risers in Room 301.",
             },
             {
@@ -168,6 +172,7 @@ def generate_records() -> None:
                 "zone_name": "Data Hall 3B Expansion",
                 "allowed_skus": ["VERTIV-CRAC-120KW"],
                 "power_ready": False,
+                "front_clearance_mm": 1200,
                 "notes": "480V feeder conduit NOT energized yet.",
             },
             {
@@ -177,6 +182,7 @@ def generate_records() -> None:
                 "zone_name": "Roof Plant Room 402",
                 "allowed_skus": ["TRANE-CHILLER-500T"],
                 "power_ready": True,
+                "front_clearance_mm": 1800,
                 "notes": "Reinforced structural slab + 300mm condenser lines.",
             },
         ]
@@ -285,11 +291,35 @@ def generate_records() -> None:
         ]
     }
 
+    submittals = {
+        "substitutions": [
+            {
+                "submittal_id": "SUB-2026-09",
+                "po_id": "PO-2026-103",
+                "original_sku": "VERTIV-CRAC-120KW",
+                "substitute_sku": "STULZ-CRAC-120KW-ALT",
+                "stamp": "APPROVED_AS_NOTED",
+                "required_front_clearance_mm": 1200,
+                "condition_note": "Approved ONLY if front service clearance >= 1200mm for coil pull.",
+            },
+            {
+                "submittal_id": "SUB-2026-10",
+                "po_id": "PO-2026-102",
+                "original_sku": "EATON-PNL-480V-B",
+                "substitute_sku": "SCHNEIDER-PNL-480V-ALT",
+                "stamp": "APPROVED_AS_NOTED",
+                "required_front_clearance_mm": 1000,
+                "condition_note": "Approved with 1000mm NEC working clearance.",
+            },
+        ]
+    }
+
     write_json(DATA_DIR / "purchase_orders.json", purchase_orders)
     write_json(DATA_DIR / "floorplan.json", floorplan)
     write_json(DATA_DIR / "schedule.json", schedule)
     write_json(DATA_DIR / "warehouse_log.json", warehouse_log)
     write_json(DATA_DIR / "site_walk_transcripts.json", site_walk_transcripts)
+    write_json(DATA_DIR / "submittals.json", submittals)
 
 
 def _save_png_with_meta(img: Image.Image, path: Path, meta_text: str) -> None:
@@ -374,6 +404,24 @@ def generate_photos() -> None:
         img4,
         MEDIA_DIR / "blurry_unreadable_tag.png",
         "",
+    )
+
+    # 5. Approved-as-Noted Substitute CRAC unit (clearance clash in Room 201)
+    img5 = Image.new("RGB", (900, 520), color=(220, 222, 226))
+    d5 = ImageDraw.Draw(img5)
+    d5.rectangle([60, 50, 840, 470], fill=(248, 247, 244), outline=(24, 24, 27), width=4)
+    d5.rectangle([60, 50, 840, 125], fill=(180, 83, 9))
+    d5.text((90, 72), "EQUIPMENT NAMEPLATE — SUBSTITUTE CRAC UNIT", fill=(255, 255, 255), font=font_lg)
+    d5.text((95, 165), "MODEL / SKU : STULZ-CRAC-120KW-ALT", fill=(24, 24, 27), font=font_lg)
+    d5.text((95, 220), "SERIAL NO.  : STZ-9901", fill=(24, 24, 27), font=font_md)
+    d5.text((95, 270), "PURCHASE ORD: PO-2026-103 (SUBSTITUTE)", fill=(24, 24, 27), font=font_md)
+    d5.text((95, 320), "NOTE        : Coil-pull clearance 1200mm required", fill=(63, 63, 70), font=font_md)
+    d5.rectangle([95, 380, 805, 435], fill=(24, 24, 27))
+    d5.text((115, 396), "SITE TAG: SCANNED AT FLOOR 2 - ROOM 201 | DEV-CAM-04", fill=(253, 224, 71), font=font_md)
+    _save_png_with_meta(
+        img5,
+        MEDIA_DIR / "crac_substitute_clash.png",
+        "SKU: STULZ-CRAC-120KW-ALT | SN: STZ-9901 | PO: PO-2026-103",
     )
 
 

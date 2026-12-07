@@ -51,6 +51,17 @@ class ProjectStore:
         return self._load("warehouse_log.json").get("items", [])
 
     @property
+    def submittals(self) -> list[dict[str, Any]]:
+        return self._load("submittals.json").get("substitutions", [])
+
+    def find_submittal_by_substitute_sku(self, sku: str) -> dict[str, Any] | None:
+        target = sku.strip().upper()
+        for sub in self.submittals:
+            if sub.get("substitute_sku", "").upper() == target:
+                return sub
+        return None
+
+    @property
     def project_name(self) -> str:
         return self._load("purchase_orders.json").get("project", "Unknown Project")
 

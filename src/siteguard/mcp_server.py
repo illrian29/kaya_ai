@@ -94,6 +94,26 @@ def locate_and_route_material(
     ).model_dump()
 
 
+@mcp.tool()
+def verify_substitution_and_clearance(
+    photo_path: str,
+    current_floor: int,
+    current_room: str,
+    device_id: str = "DEV-CAM-04",
+    crew_id: str = "CREW-MEP-01",
+    observed_text: str | None = None,
+) -> dict[str, Any]:
+    """Verify equipment substitutions against Approved-as-Noted submittals and room clearance."""
+    return _get_verifier().verify_substitution_and_clearance(
+        photo_path=photo_path,
+        current_floor=current_floor,
+        current_room=current_room,
+        device_id=device_id,
+        crew_id=crew_id,
+        observed_text=observed_text,
+    ).model_dump()
+
+
 @mcp.resource("siteguard://project/summary")
 def get_project_summary() -> str:
     """Return high-level counts of orders, drawings, schedule tasks, and staged items."""

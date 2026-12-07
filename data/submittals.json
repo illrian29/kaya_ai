@@ -1,0 +1,22 @@
+{
+  "substitutions": [
+    {
+      "submittal_id": "SUB-2026-09",
+      "po_id": "PO-2026-103",
+      "original_sku": "VERTIV-CRAC-120KW",
+      "substitute_sku": "STULZ-CRAC-120KW-ALT",
+      "stamp": "APPROVED_AS_NOTED",
+      "required_front_clearance_mm": 1200,
+      "condition_note": "Approved ONLY if front service clearance >= 1200mm for coil pull."
+    },
+    {
+      "submittal_id": "SUB-2026-10",
+      "po_id": "PO-2026-102",
+      "original_sku": "EATON-PNL-480V-B",
+      "substitute_sku": "SCHNEIDER-PNL-480V-ALT",
+      "stamp": "APPROVED_AS_NOTED",
+      "required_front_clearance_mm": 1000,
+      "condition_note": "Approved with 1000mm NEC working clearance."
+    }
+  ]
+}

@@ -566,3 +566,147 @@ class SiteGuardVerifier:
             0.0,
             safe_device,
         )
+
+    def verify_substitution_and_clearance(
+        self,
+        photo_path: str | Path,
+        current_floor: int,
+        current_room: str,
+        device_id: str = "DEV-CAM-04",
+        crew_id: str = "CREW-MEP-01",
+        observed_text: str | None = None,
+    ) -> VerificationResult:
+        """Verify an equipment substitution against Approved-as-Noted submittals and room clearance."""
+        t0 = time.perf_counter()
+        safe_device = sanitize_actor_id(device_id, "DEV")
+        safe_crew = sanitize_actor_id(crew_id, "CREW")
+        p_path = Path(photo_path)
+
+        if not p_path.exists():
+            return self._finalize(
+                "verify_substitution_and_clearance",
+                "HUMAN_REVIEW_REQUIRED",
+                f"Photo file not found: {p_path}",
+                "Capture substitute nameplate photo before installation.",
+                0,
+                [],
+                {"error": "file_not_found"},
+                "none",
+                t0,
+                0.0,
+                safe_device,
+                review_reason="Missing photo file.",
+            )
+
+        visual = perceive_site_photo(p_path, observed_text=observed_text)
+        sources: list[SourceCitation] = [
+            SourceCitation(
+                system="photo",
+                record_id=p_path.name,
+                location=f"Floor {current_floor} Room {current_room} ({safe_device}, {safe_crew})",
+                detail=f"clarity={visual.clarity_score}%, sku={visual.sku}, serial={visual.serial_number}, po={visual.po_id}",
+            )
+        ]
+
+        if visual.clarity_score < 60 or not visual.sku:
+            return self._finalize(
+                "verify_substitution_and_clearance",
+                "HUMAN_REVIEW_REQUIRED",
+                "Substitute unit nameplate is blurry or SKU could not be read.",
+                "STOP installation and retake a clear close-up photo.",
+                min(visual.clarity_score, 45),
+                sources,
+                {"visual": visual.model_dump()},
+                visual.model_used,
+                t0,
+                visual.estimated_cost_usd,
+                safe_device,
+                review_reason="Unreadable nameplate; refusing to guess.",
+            )
+
+        sub = self.store.find_submittal_by_substitute_sku(visual.sku)
+        if not sub:
+            return self._finalize(
+                "verify_substitution_and_clearance",
+                "FAIL_MISMATCH",
+                f"UNAPPROVED SUBSTITUTION: '{visual.sku}' has no approved submittal in submittals.json.",
+                "STOP installation immediately and escalate to Procurement & MEP Engineer.",
+                92,
+                sources,
+                {"sku": visual.sku, "approved_submittal": None},
+                visual.model_used,
+                t0,
+                visual.estimated_cost_usd,
+                safe_device,
+            )
+
+        sources.append(
+            SourceCitation(
+                system="submittals",
+                record_id=sub["submittal_id"],
+                location=f"stamp={sub['stamp']} ({sub['po_id']})",
+                detail=f"Replaces {sub['original_sku']} -> {sub['substitute_sku']}; {sub['condition_note']}",
+            )
+        )
+
+        dwg = self.store.find_drawing_by_room(current_floor, current_room)
+        if not dwg:
+            return self._finalize(
+                "verify_substitution_and_clearance",
+                "HUMAN_REVIEW_REQUIRED",
+                f"Room {current_floor}-{current_room} not found in floorplan.json.",
+                "Verify room number with Site Engineer before installing substitute.",
+                50,
+                sources,
+                {"submittal": sub},
+                visual.model_used,
+                t0,
+                visual.estimated_cost_usd,
+                safe_device,
+                review_reason="Room not found in floorplan.",
+            )
+
+        room_clearance = int(dwg.get("front_clearance_mm", 0))
+        req_clearance = int(sub.get("required_front_clearance_mm", 0))
+        sources.append(
+            SourceCitation(
+                system="floorplan",
+                record_id=dwg["drawing_id"],
+                location=f"Floor {dwg['floor']} Room {dwg['room']} ({dwg['zone_name']})",
+                detail=f"front_clearance_mm={room_clearance}mm; {dwg['notes']}",
+            )
+        )
+
+        if room_clearance < req_clearance:
+            return self._finalize(
+                "verify_substitution_and_clearance",
+                "FAIL_CLASH",
+                f"STOP! {visual.sku} is approved on {sub['submittal_id']} ({sub['stamp']}), BUT requires {req_clearance}mm front clearance and Room {current_room} only has {room_clearance}mm.",
+                f"DO NOT BOLT IN. Room {current_room} fails Commissioning coil-pull clearance by {req_clearance - room_clearance}mm—escalate to Amber & MEP Lead.",
+                96,
+                sources,
+                {
+                    "submittal_id": sub["submittal_id"],
+                    "required_front_clearance_mm": req_clearance,
+                    "room_front_clearance_mm": room_clearance,
+                    "shortfall_mm": req_clearance - room_clearance,
+                },
+                visual.model_used,
+                t0,
+                visual.estimated_cost_usd,
+                safe_device,
+            )
+
+        return self._finalize(
+            "verify_substitution_and_clearance",
+            "PASS",
+            f"VERIFIED: Approved substitute {visual.sku} ({sub['submittal_id']}) meets {req_clearance}mm clearance in Room {current_room} ({room_clearance}mm available).",
+            "Cleared for installation per Approved-as-Noted conditions.",
+            96,
+            sources,
+            {"submittal_id": sub["submittal_id"], "room_front_clearance_mm": room_clearance},
+            visual.model_used,
+            t0,
+            visual.estimated_cost_usd,
+            safe_device,
+        )
